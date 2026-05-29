@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>运维客户项目管理系统 - 原型 v1</title>
+  <style>
+    :root {
+      --bg: #f5f7f9;
+      --panel: #ffffff;
+      --line: #dce3ea;
+      --text: #1f2933;
+      --muted: #66788a;
+      --nav: #17202a;
+      --nav-active: #244563;
+      --blue: #2f6f9f;
+      --green: #2f855a;
+      --amber: #b7791f;
+      --red: #c53030;
+      --teal: #2c7a7b;
+      --shadow: 0 10px 28px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--nav);
+      color: #dbe5ee;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.4;
+      color: #fff;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 4px;
+      color: #9fb3c8;
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 0;
+      color: #dbe5ee;
+      background: transparent;
+      border-radius: 6px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: var(--nav-active);
+      color: #fff;
+    }
+
+    .count {
+      min-width: 22px;
+      text-align: center;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #dbe5ee;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      min-height: 68px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .topbar p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .content {
+      padding: 22px 24px 32px;
+      min-width: 0;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(5, minmax(140px, 1fr));
+    }
+
+    .two-col {
+      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
+      align-items: start;
+    }
+
+    .card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      padding: 16px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .metric small {
+      color: var(--muted);
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .filters {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input,
+    select,
+    textarea {
+      min-height: 36px;
+      border: 1px solid #cad5df;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(47, 111, 159, 0.12);
+    }
+
+    .btn {
+      border: 1px solid #b9c7d3;
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn.success {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 960px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eef3f7;
+      color: #364b5f;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tag,
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tag {
+      background: #edf2f7;
+      color: #34495e;
+    }
+
+    .status.todo {
+      background: #fff3cd;
+      color: #8a5b00;
+    }
+
+    .status.doing {
+      background: #dbeafe;
+      color: #1f5f99;
+    }
+
+    .status.done {
+      background: #dff3e6;
+      color: #246b45;
+    }
+
+    .status.reject {
+      background: #fde2e2;
+      color: #9b2c2c;
+    }
+
+    .status.risk {
+      background: #ffe8cc;
+      color: #9c4f00;
+    }
+
+    .split-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .task strong {
+      font-size: 14px;
+    }
+
+    .task-meta {
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .drawer.open {
+      pointer-events: auto;
+    }
+
+    .drawer-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, 0);
+      transition: background 160ms ease;
+    }
+
+    .drawer.open .drawer-mask {
+      background: rgba(17, 24, 39, 0.34);
+    }
+
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(560px, 100%);
+      background: #fff;
+      box-shadow: -12px 0 30px rgba(15, 23, 42, 0.18);
+      transform: translateX(100%);
+      transition: transform 180ms ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .drawer-content {
+      padding: 18px;
+      overflow: auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 8px 12px;
+      align-items: start;
+    }
+
+    .kv span {
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .flow div {
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      background: #f8fafc;
+    }
+
+    .flow div.active {
+      border-color: var(--blue);
+      background: #e7f0f8;
+      color: #1f5f99;
+      font-weight: 700;
+    }
+
+    .notice {
+      border-left: 4px solid var(--amber);
+      background: #fffaf0;
+      padding: 12px;
+      border-radius: 6px;
+      color: #744210;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #17202a;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 160ms ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1040px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .metrics,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>运维项目管理</strong>
+        <span>客户项目 / 版本 / 凭证 / 支持流程</span>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <button class="active" data-view="dashboard"><span>▣</span><span>工作台</span><b class="count">8</b></button>
+        <button data-view="projects"><span>▤</span><span>客户项目</span><b class="count">26</b></button>
+        <button data-view="deployments"><span>⇧</span><span>部署支持</span><b class="count">5</b></button>
+        <button data-view="issues"><span>!</span><span>Bug/需求</span><b class="count">12</b></button>
+        <button data-view="updates"><span>↻</span><span>通用更新</span><b class="count">3</b></button>
+        <button data-view="credentials"><span>◆</span><span>凭证审批</span><b class="count">4</b></button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">工作台</h1>
+          <p id="pageSubtitle">统一查看客户项目、版本更新、部署支持和凭证审批。</p>
+        </div>
+        <div class="toolbar">
+          <select aria-label="客户筛选">
+            <option>全部客户</option>
+            <option>华东制造集团</option>
+            <option>星河金融</option>
+            <option>北方能源</option>
+          </select>
+          <select aria-label="负责人筛选">
+            <option>全部负责人</option>
+            <option>张运维</option>
+            <option>李研发</option>
+            <option>王交付</option>
+          </select>
+          <button class="btn primary" onclick="openDrawer('新建支持单', '从这里创建部署支持、Bug 或需求单，系统会按项目和影响产品自动带出默认负责人。')">＋ 新建</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <section id="dashboard" class="view active">
+          <div class="grid metrics">
+            <div class="card metric"><label>客户总数</label><strong>18</strong><small>本月新增 2 个</small></div>
+            <div class="card metric"><label>项目总数</label><strong>26</strong><small>生产项目 19 个</small></div>
+            <div class="card metric"><label>待部署</label><strong>5</strong><small>最高优先级 2 个</small></div>
+            <div class="card metric"><label>待更新</label><strong>9</strong><small>通用更新命中 6 个</small></div>
+            <div class="card metric"><label>凭证审批</label><strong>4</strong><small>今日新增 3 个</small></div>
+          </div>
+          <div class="grid two-col" style="margin-top:14px">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>我的待办</h2>
+                <button class="btn" onclick="showToast('已按当前处理人筛选')">筛选我的</button>
+              </div>
+              <div class="panel-body split-list">
+                <div class="task">
+                  <strong>星河金融统一认证平台部署 v2.4.1</strong>
+                  <div class="task-meta"><span>部署支持</span><span>默认负责人：张运维</span><span>当前处理人：赵工</span></div>
+                  <div><span class="status doing">部署中</span></div>
+                </div>
+                <div class="task">
+                  <strong>北方能源数据中台 Bug 修复</strong>
+                  <div class="task-meta"><span>Bug</span><span>研发：李研发</span><span>运维：张运维</span></div>
+                  <div><span class="status todo">待研发受理</span></div>
+                </div>
+                <div class="task">
+                  <strong>v1.8.x 通用缓存缺陷更新</strong>
+                  <div class="task-meta"><span>通用更新</span><span>命中项目：6</span><span>目标版本：v1.8.7</span></div>
+                  <div><span class="status risk">待生成更新单</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>版本与风险</h2>
+                <button class="btn" onclick="setView('updates')">查看更新</button>
+              </div>
+              <div class="panel-body split-list">
+                <div class="notice">6 个项目命中通用 Bug 影响范围，需要运维逐个更新。</div>
+                <div class="task">
+                  <strong>华东制造 / MES 运维平台</strong>
+                  <div class="task-meta"><span>当前版本 v1.8.2</span><span>目标版本 v1.8.7</span></div>
+                </div>
+                <div class="task">
+                  <strong>星河金融 / 统一认证平台</strong>
+                  <div class="task-meta"><span>当前版本 v2.4.0</span><span>待部署 v2.4.1</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" class="view">
+          <div class="filters">
+            <input placeholder="搜索客户 / 项目 / 平台地址" aria-label="搜索客户项目">
+            <select><option>全部状态</option><option>运行中</option><option>待部署</option><option>待更新</option></select>
+            <select><option>全部产品</option><option>统一认证</option><option>数据中台</option><option>运维监控</option></select>
+            <button class="btn primary" onclick="openDrawer('新建项目', '创建项目时选择客户、默认运维负责人，并多选项目包含的公司产品。')">＋ 新建项目</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>客户</th><th>项目</th><th>关联产品</th><th>当前版本</th><th>平台地址</th><th>默认运维</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>华东制造集团</td><td>MES 运维平台</td>
+                  <td><div class="tags"><span class="tag">统一认证</span><span class="tag">数据中台</span><span class="tag">运维监控</span></div></td>
+                  <td>v1.8.2</td><td>mes.hdmfg.example</td><td>张运维</td><td><span class="status risk">待更新</span></td>
+                  <td><button class="btn" onclick="projectDetail()">详情</button></td>
+                </tr>
+                <tr>
+                  <td>星河金融</td><td>统一认证平台</td>
+                  <td><div class="tags"><span class="tag">统一认证</span><span class="tag">权限中心</span></div></td>
+                  <td>v2.4.0</td><td>sso.star.example</td><td>陈运维</td><td><span class="status doing">待部署</span></td>
+                  <td><button class="btn" onclick="projectDetail()">详情</button></td>
+                </tr>
+                <tr>
+                  <td>北方能源</td><td>数据治理平台</td>
+                  <td><div class="tags"><span class="tag">数据中台</span><span class="tag">报表中心</span></div></td>
+                  <td>v3.1.5</td><td>data.energy.example</td><td>刘运维</td><td><span class="status done">运行中</span></td>
+                  <td><button class="btn" onclick="projectDetail()">详情</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="deployments" class="view">
+          <div class="filters">
+            <input placeholder="搜索部署单号 / 项目" aria-label="搜索部署支持">
+            <select><option>全部状态</option><option>待受理</option><option>部署中</option><option>待交付确认</option></select>
+            <button class="btn primary" onclick="deploymentDetail()">＋ 新建部署支持</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>单号</th><th>项目</th><th>目标版本</th><th>默认负责人</th><th>当前处理人</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>DEP-20260529-001</td><td>星河金融 / 统一认证平台</td><td>v2.4.1</td><td>陈运维</td><td>赵工</td><td><span class="status doing">部署中</span></td><td><button class="btn" onclick="deploymentDetail()">处理</button></td></tr>
+                <tr><td>DEP-20260528-004</td><td>华东制造 / MES 运维平台</td><td>v1.8.7</td><td>张运维</td><td>张运维</td><td><span class="status todo">待部署</span></td><td><button class="btn" onclick="deploymentDetail()">处理</button></td></tr>
+                <tr><td>DEP-20260527-002</td><td>北方能源 / 数据治理平台</td><td>v3.1.6</td><td>刘运维</td><td>刘运维</td><td><span class="status done">待确认</span></td><td><button class="btn" onclick="deploymentDetail()">查看</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="issues" class="view">
+          <div class="filters">
+            <input placeholder="搜索 Bug / 需求标题" aria-label="搜索 Bug 需求">
+            <select><option>全部类型</option><option>Bug</option><option>需求</option></select>
+            <select><option>全部状态</option><option>待研发受理</option><option>研发处理中</option><option>研发已驳回</option><option>待运维更新</option></select>
+            <button class="btn primary" onclick="issueDetail()">＋ 新建 Bug/需求</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>单号</th><th>类型</th><th>项目</th><th>影响产品</th><th>研发负责人</th><th>运维负责人</th><th>当前处理人</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ISS-10021</td><td>Bug</td><td>北方能源 / 数据治理平台</td><td>数据中台</td><td>李研发</td><td>刘运维</td><td>李研发</td><td><span class="status todo">待研发受理</span></td><td><button class="btn" onclick="issueDetail()">处理</button></td></tr>
+                <tr><td>ISS-10019</td><td>需求</td><td>华东制造 / MES 运维平台</td><td>报表中心</td><td>周研发</td><td>张运维</td><td>周研发</td><td><span class="status doing">研发处理中</span></td><td><button class="btn" onclick="issueDetail()">处理</button></td></tr>
+                <tr><td>ISS-10011</td><td>Bug</td><td>星河金融 / 统一认证平台</td><td>权限中心</td><td>王研发</td><td>陈运维</td><td>王研发</td><td><span class="status reject">研发已驳回</span></td><td><button class="btn" onclick="issueRejectDetail()">查看</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="updates" class="view">
+          <div class="filters">
+            <input placeholder="搜索通用更新标题 / 版本" aria-label="搜索通用更新">
+            <select><option>全部产品</option><option>统一认证</option><option>数据中台</option></select>
+            <button class="btn primary" onclick="updateDetail()">＋ 新建通用更新</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>标题</th><th>影响产品</th><th>影响版本</th><th>目标版本</th><th>命中项目</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>v1.8.x 缓存一致性缺陷修复</td><td><span class="tag">数据中台</span></td><td>>=1.8.0, &lt;1.8.7</td><td>v1.8.7</td><td>6</td><td><span class="status risk">待生成更新单</span></td><td><button class="btn" onclick="updateDetail()">扫描结果</button></td></tr>
+                <tr><td>统一认证弱密码策略增强</td><td><span class="tag">统一认证</span></td><td>v2.4.0</td><td>v2.4.1</td><td>2</td><td><span class="status doing">更新中</span></td><td><button class="btn" onclick="updateDetail()">查看</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="credentials" class="view">
+          <div class="filters">
+            <input placeholder="搜索申请人 / 项目 / 凭证" aria-label="搜索凭证审批">
+            <select><option>待审批</option><option>已授权</option><option>已驳回</option><option>已回收</option></select>
+            <button class="btn" onclick="showToast('已切换到已授权权限列表')">已授权列表</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>申请人</th><th>项目</th><th>凭证类型</th><th>申请原因</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>王交付</td><td>华东制造 / MES 运维平台</td><td>平台账号</td><td>交付验收需要登录核查</td><td><span class="status todo">待审批</span></td><td><button class="btn success" onclick="credentialDetail()">审批</button></td></tr>
+                <tr><td>李研发</td><td>北方能源 / 数据治理平台</td><td>数据库账号</td><td>定位线上数据同步问题</td><td><span class="status todo">待审批</span></td><td><button class="btn success" onclick="credentialDetail()">审批</button></td></tr>
+                <tr><td>赵工</td><td>星河金融 / 统一认证平台</td><td>远程连接</td><td>已转办部署任务</td><td><span class="status done">已授权</span></td><td><button class="btn danger" onclick="showToast('已模拟回收该凭证权限')">回收</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-mask" onclick="closeDrawer()"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h3 id="drawerTitle">详情</h3>
+          <p id="drawerText" style="margin:6px 0 0;color:var(--muted)"></p>
+        </div>
+        <button class="btn" onclick="closeDrawer()">×</button>
+      </div>
+      <div id="drawerContent" class="drawer-content"></div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast">操作已完成</div>
+
+  <script>
+    const titles = {
+      dashboard: ["工作台", "统一查看客户项目、版本更新、部署支持和凭证审批。"],
+      projects: ["客户项目", "维护客户、项目、产品多选、项目版本和平台运维信息。"],
+      deployments: ["部署支持", "交付提交部署，运维部署后同步记录版本、地址和凭证。"],
+      issues: ["Bug/需求", "研发可处理、转办或驳回，处理后生成项目更新单。"],
+      updates: ["通用更新", "按影响产品和项目版本自动识别受影响项目。"],
+      credentials: ["凭证审批", "审批凭证查看权限，并支持管理员主动回收。"]
+    };
+
+    function setView(id) {
+      document.querySelectorAll('.view').forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(item => item.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelector(`[data-view="${id}"]`).classList.add('active');
+      document.getElementById('pageTitle').textContent = titles[id][0];
+      document.getElementById('pageSubtitle').textContent = titles[id][1];
+    }
+
+    document.querySelectorAll('.nav button').forEach(button => {
+      button.addEventListener('click', () => setView(button.dataset.view));
+    });
+
+    function openDrawer(title, text, content = '') {
+      document.getElementById('drawerTitle').textContent = title;
+      document.getElementById('drawerText').textContent = text;
+      document.getElementById('drawerContent').innerHTML = content || defaultContent();
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer').setAttribute('aria-hidden', 'true');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function defaultContent() {
+      return `
+        <div class="kv">
+          <span>客户</span><strong>华东制造集团</strong>
+          <span>项目</span><strong>MES 运维平台</strong>
+          <span>当前版本</span><strong>v1.8.2</strong>
+          <span>默认运维</span><strong>张运维</strong>
+          <span>当前处理人</span><strong>赵工</strong>
+        </div>
+        <textarea rows="4" placeholder="填写处理说明、转办原因或审批意见"></textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已保存')">保存</button>
+          <button class="btn" onclick="showToast('已转办给指定处理人')">转办</button>
+          <button class="btn danger" onclick="showToast('已驳回')">驳回</button>
+        </div>
+      `;
+    }
+
+    function projectDetail() {
+      openDrawer('项目详情：MES 运维平台', '一个项目可关联多个产品，但版本按项目统一维护。', `
+        <div class="kv">
+          <span>客户</span><strong>华东制造集团</strong>
+          <span>关联产品</span><div class="tags"><span class="tag">统一认证</span><span class="tag">数据中台</span><span class="tag">运维监控</span></div>
+          <span>当前版本</span><strong>v1.8.2</strong>
+          <span>平台地址</span><strong>mes.hdmfg.example</strong>
+          <span>远程方式</span><strong>VPN + SSH</strong>
+          <span>平台账号</span><strong>admin / ********</strong>
+          <span>数据库</span><strong>10.10.3.21:5432 / mes_user / ********</strong>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>服务镜像版本</h2></div>
+          <div class="panel-body">
+            <div class="kv">
+              <span>api-service</span><strong>registry/api-service:v1.8.2</strong>
+              <span>worker-service</span><strong>registry/worker-service:v1.8.2</strong>
+              <span>web-console</span><strong>registry/web-console:v1.8.2</strong>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已进入编辑项目')">编辑项目</button>
+          <button class="btn" onclick="showToast('已提交凭证查看申请')">申请查看凭证</button>
+        </div>
+      `);
+    }
+
+    function deploymentDetail() {
+      openDrawer('部署支持单 DEP-20260529-001', '部署完成后同步记录项目版本、服务镜像、平台地址和凭证信息。', `
+        <div class="flow"><div>交付提交</div><div>运维接单</div><div class="active">部署中</div><div>交付确认</div></div>
+        <div class="kv">
+          <span>项目</span><strong>星河金融 / 统一认证平台</strong>
+          <span>目标版本</span><strong>v2.4.1</strong>
+          <span>默认负责人</span><strong>陈运维</strong>
+          <span>当前处理人</span><strong>赵工</strong>
+        </div>
+        <input value="https://sso.star.example" aria-label="平台地址">
+        <textarea rows="4">api-service: registry/api-service:v2.4.1
+auth-service: registry/auth-service:v2.4.1</textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已模拟完成部署并同步项目版本')">部署完成</button>
+          <button class="btn" onclick="showToast('已打开转办')">转办</button>
+        </div>
+      `);
+    }
+
+    function issueDetail() {
+      openDrawer('Bug/需求单 ISS-10021', '研发可以处理、转办或驳回；处理完成后生成项目更新单。', `
+        <div class="flow"><div>交付提交</div><div class="active">研发处理</div><div>运维更新</div><div>完成归档</div></div>
+        <div class="kv">
+          <span>类型</span><strong>Bug</strong>
+          <span>项目</span><strong>北方能源 / 数据治理平台</strong>
+          <span>影响产品</span><strong>数据中台</strong>
+          <span>研发负责人</span><strong>李研发</strong>
+          <span>运维负责人</span><strong>刘运维</strong>
+        </div>
+        <textarea rows="4" placeholder="填写修复说明、目标版本、涉及服务和镜像版本"></textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已提交研发更新，生成项目更新单')">提交更新</button>
+          <button class="btn" onclick="showToast('已转办')">转办</button>
+          <button class="btn danger" onclick="showToast('已驳回，需要交付补充信息')">驳回</button>
+        </div>
+      `);
+    }
+
+    function issueRejectDetail() {
+      openDrawer('Bug/需求单 ISS-10011', '研发已驳回，交付可补充信息后重新提交。', `
+        <div class="kv">
+          <span>项目</span><strong>星河金融 / 统一认证平台</strong>
+          <span>影响产品</span><strong>权限中心</strong>
+          <span>状态</span><strong>研发已驳回</strong>
+          <span>驳回原因</span><strong>问题无法复现，请补充完整请求日志和截图。</strong>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已模拟重新提交')">补充后提交</button>
+        </div>
+      `);
+    }
+
+    function updateDetail() {
+      openDrawer('通用更新：v1.8.x 缓存一致性缺陷修复', '系统按影响产品和项目当前版本扫描命中项目。', `
+        <div class="kv">
+          <span>影响产品</span><strong>数据中台</strong>
+          <span>版本规则</span><strong>>=1.8.0, <1.8.7</strong>
+          <span>目标版本</span><strong>v1.8.7</strong>
+          <span>命中项目</span><strong>6 个</strong>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:520px">
+            <thead><tr><th>客户</th><th>项目</th><th>当前版本</th><th>默认运维</th></tr></thead>
+            <tbody>
+              <tr><td>华东制造</td><td>MES 运维平台</td><td>v1.8.2</td><td>张运维</td></tr>
+              <tr><td>南区零售</td><td>门店数据平台</td><td>v1.8.4</td><td>陈运维</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已为命中项目生成更新单')">生成更新单</button>
+          <button class="btn" onclick="showToast('已重新扫描')">重新扫描</button>
+        </div>
+      `);
+    }
+
+    function credentialDetail() {
+      openDrawer('凭证查看申请', '审批通过后权限长期有效，管理员可主动回收。', `
+        <div class="kv">
+          <span>申请人</span><strong>王交付</strong>
+          <span>项目</span><strong>华东制造 / MES 运维平台</strong>
+          <span>凭证类型</span><strong>平台账号</strong>
+          <span>申请原因</span><strong>交付验收需要登录核查</strong>
+          <span>当前展示</span><strong>admin / ********</strong>
+        </div>
+        <textarea rows="3" placeholder="填写审批意见"></textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="showToast('已审批通过，用户获得凭证查看权限')">审批通过</button>
+          <button class="btn danger" onclick="showToast('已驳回申请')">驳回</button>
+        </div>
+      `);
+    }
+  </script>
+</body>
+</html>
